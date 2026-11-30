@@ -1,0 +1,118 @@
+import React, { useState } from 'react';
+import { PackagePlus } from 'lucide-react';
+import { Coil, calculateCoilSpecs } from './types';
+
+interface Props {
+  coils: Coil[];
+  setCoils: React.Dispatch<React.SetStateAction<Coil[]>>;
+}
+
+export default function DataEntryTab({ coils, setCoils }: Props) {
+  const [newCoil, setNewCoil] = useState({
+    coilCode: `COIL-${Math.floor(1000 + Math.random() * 9000)}`,
+    originCountry: 'Korea' as Coil['originCountry'],
+    azCoating: 'AZ150' as Coil['azCoating'],
+    thicknessTCT: 0.47,
+    widthMm: 1000,
+    color: 'Blue',
+    weightKg: 1000,
+    costPerKg: 600,
+    sellingPricePerFt: 880
+  });
+
+  const calc = calculateCoilSpecs(
+    newCoil.originCountry, newCoil.azCoating, newCoil.thicknessTCT, newCoil.widthMm, newCoil.weightKg
+  );
+
+  const handleAdd = (e: React.FormEvent) => {
+    e.preventDefault();
+    const created: Coil = {
+      id: Date.now().toString(),
+      ...newCoil,
+      initialWeightKg: newCoil.weightKg,
+      initialLengthFt: calc.lengthInFeet,
+      remainingLengthFt: calc.lengthInFeet,
+      warrantyYears: calc.warrantyYears
+    };
+    setCoils([created, ...coils]);
+    alert(`Coil Added! Total Length: ${calc.lengthInFeet} Feet (${calc.warrantyYears} Yrs Warranty)`);
+    setNewCoil({ ...newCoil, coilCode: `COIL-${Math.floor(1000 + Math.random() * 9000)}` });
+  };
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="bg-white p-6 rounded-xl shadow-sm border">
+        <h2 className="font-bold text-lg mb-4 flex items-center gap-2"><PackagePlus className="text-blue-600"/> Register Amano Coil</h2>
+        <form onSubmit={handleAdd} className="space-y-3 text-sm">
+          <div>
+            <label className="block font-medium">Coil Batch Code</label>
+            <input type="text" value={newCoil.coilCode} onChange={e => setNewCoil({...newCoil, coilCode: e.target.value})} className="w-full border rounded p-2" required />
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="block font-medium">Origin Country</label>
+              <select value={newCoil.originCountry} onChange={e => setNewCoil({...newCoil, originCountry: e.target.value as any})} className="w-full border rounded p-2">
+                <option>Korea</option><option>Australia</option><option>Vietnam</option>
+                <option>China</option><option>India</option><option>Japan</option>
+              </select>
+            </div>
+            <div>
+              <label className="block font-medium">AZ Coating</label>
+              <select value={newCoil.azCoating} onChange={e => setNewCoil({...newCoil, azCoating: e.target.value as any})} className="w-full border rounded p-2">
+                <option>AZ70</option><option>AZ100</option><option>AZ150</option><option>AZ200</option>
+              </select>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="block font-medium">Thickness (TCT mm)</label>
+              <select value={newCoil.thicknessTCT} onChange={e => setNewCoil({...newCoil, thicknessTCT: Number(e.target.value)})} className="w-full border rounded p-2">
+                <option value={0.35}>0.35 mm</option><option value={0.42}>0.42 mm</option>
+                <option value={0.47}>0.47 mm</option><option value={0.50}>0.50 mm</option>
+              </select>
+            </div>
+            <div>
+              <label className="block font-medium">Color</label>
+              <input type="text" value={newCoil.color} onChange={e => setNewCoil({...newCoil, color: e.target.value})} className="w-full border rounded p-2" required />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="block font-medium">Net Weight (Kg)</label>
+              <input type="number" value={newCoil.weightKg} onChange={e => setNewCoil({...newCoil, weightKg: Number(e.target.value)})} className="w-full border rounded p-2 font-bold" required />
+            </div>
+            <div>
+              <label className="block font-medium">Selling Price / Ft</label>
+              <input type="number" value={newCoil.sellingPricePerFt} onChange={e => setNewCoil({...newCoil, sellingPricePerFt: Number(e.target.value)})} className="w-full border rounded p-2" required />
+            </div>
+          </div>
+          <div className="bg-blue-50 p-3 rounded-lg border border-blue-200">
+            <p className="text-xs text-blue-800 font-semibold">Auto-Calculated Output:</p>
+            <p className="text-lg font-bold text-blue-900">{calc.lengthInFeet} Total Feet</p>
+            <p className="text-xs text-blue-700">Warranty: {calc.warrantyYears} Years</p>
+          </div>
+          <button type="submit" className="w-full bg-blue-600 text-white font-semibold py-2.5 rounded-lg">Add Coil to Stock</button>
+        </form>
+      </div>
+
+      <div className="bg-white p-6 rounded-xl shadow-sm border lg:col-span-2">
+        <h2 className="font-bold text-lg mb-4">Current Factory Coil Stock</h2>
+        <table className="w-full text-sm text-left">
+          <thead className="bg-slate-50 border-b">
+            <tr><th className="p-2">Code</th><th className="p-2">Spec</th><th className="p-2">Weight</th><th className="p-2">Available Ft</th></tr>
+          </thead>
+          <tbody>
+            {coils.map(c => (
+              <tr key={c.id} className="border-b">
+                <td className="p-2 font-semibold">{c.coilCode}</td>
+                <td className="p-2">{c.originCountry} {c.azCoating} ({c.thicknessTCT}mm) - {c.color}</td>
+                <td className="p-2">{c.initialWeightKg} Kg</td>
+                <td className="p-2 font-bold text-emerald-600">{c.remainingLengthFt} ft</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
