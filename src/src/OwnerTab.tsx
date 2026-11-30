@@ -2,7 +2,7 @@ import React from 'react';
 import { TrendingUp } from 'lucide-react';
 import { Coil, Invoice } from './types';
 
-interface Props {
+interface Props { 
   coils: Coil[];
   setCoils: React.Dispatch<React.SetStateAction<Coil[]>>;
   invoices: Invoice[];
