@@ -56,7 +56,7 @@ export default function BillingTab({ coils, setCoils, invoices, setInvoices }: P
 
   const addToCart = () => {
     if (sheetLength <= 0 || sheetQty <= 0) {
-      alert('කරුණාකර නිවැරදි දිග/ප්‍රමාණය ඇතුළත් කරන්න.');
+      alert('කරුණාකර නිවැරදි දිග හෝ ප්‍රමාණය ඇතුළත් කරන්න.');
       return;
     }
 
@@ -68,7 +68,7 @@ export default function BillingTab({ coils, setCoils, invoices, setInvoices }: P
     if (itemMode === 'SHEET') {
       const mat = MATERIAL_PRICES.find((m) => m.id === selectedMaterial);
       totalFt = Number((sheetLength * sheetQty).toFixed(2));
-      description = `${selectedSheet} - ${mat?.name} [Width: ${selectedWidth}]${hasCuttingCharge ? ' (Cut +10)' : ''}`;
+      description = `${selectedSheet} - ${mat?.name} [පළල: ${selectedWidth}]${hasCuttingCharge ? ' (කැප්වම් +10)' : ''}`;
     } else if (itemMode === 'ACCESSORY') {
       const acc = ACCESSORY_ITEMS.find((a) => a.id === selectedAccessory);
       if (!acc) return;
@@ -80,10 +80,10 @@ export default function BillingTab({ coils, setCoils, invoices, setInvoices }: P
       coilIdToUse = coil.id;
       totalFt = Number((sheetLength * sheetQty).toFixed(2));
       if (docType === 'INVOICE' && !isReturned && totalFt > coil.remainingLengthFt) {
-        alert(`Insufficient Stock! Only ${coil.remainingLengthFt} ft remaining.`);
+        alert(`තොග ප්‍රමාණවත් නොවේ! ඉතිරිව ඇත්තේ අඩි ${coil.remainingLengthFt} ක් පමණි.`);
         return;
       }
-      description = `${coil.originCountry} ${coil.azCoating} (${coil.thicknessTCT}mm) - ${coil.color} [10Y Warranty]`;
+      description = `${coil.originCountry} ${coil.azCoating} (${coil.thicknessTCT}mm) - ${coil.color} [වසර 10 වගකීම]`;
     }
 
     const rawSubtotal = Number((totalFt * uPrice).toFixed(2));
@@ -92,7 +92,7 @@ export default function BillingTab({ coils, setCoils, invoices, setInvoices }: P
     const item: InvoiceItem = {
       id: Date.now().toString(),
       coilId: coilIdToUse,
-      description: isReturned ? `[RETURNED] ${description}` : description,
+      description: isReturned ? `[ආපසු භාරදීම / RETURNED] ${description}` : description,
       lengthPerSheetFt: itemMode === 'ACCESSORY' ? 1 : sheetLength,
       quantity: sheetQty,
       totalFeet: totalFt,
@@ -147,39 +147,38 @@ export default function BillingTab({ coils, setCoils, invoices, setInvoices }: P
       <div className="p-8 max-w-3xl mx-auto bg-white shadow-lg border border-slate-300 text-black">
         <div className="flex justify-between items-start border-b-2 border-black pb-4">
           <div>
-            <h1 className="text-2xl font-extrabold tracking-wide">THUSHARA ENGINEERING</h1>
-            <p className="text-xs font-bold text-blue-800">TUSKER ROOFING - SPECIALISTS IN ROOFING & GUTTERS</p>
-            <p className="text-xs text-slate-700 mt-1">No. 25, Muththatuwa, Weraduwa, Matara.</p>
-            <p className="text-xs text-slate-700">Tel: 071 4305678 / 071 8717770 | Fax: 041 2236640</p>
+            <h1 className="text-2xl font-extrabold tracking-wide">තුෂාර ඉංජිනියරින් (THUSHARA ENGINEERING)</h1>
+            <p className="text-xs font-bold text-blue-800">TUSKER ROOFING - සෙවිලි තහඩු සහ වැහි පීලි විශේෂඥයෝ</p>
+            <p className="text-xs text-slate-700 mt-1">නො. 25, මුත්තෙට්ටුව, වේරදූව, මාතර. | දු.ක: 071 4305678 / 071 8717770</p>
           </div>
           <div className="text-right">
             <span className="px-3 py-1 bg-black text-white text-xs font-bold uppercase tracking-wider">
-              {printInv.docType === 'INVOICE' ? 'SALES INVOICE' : 'QUOTATION'}
+              {printInv.docType === 'INVOICE' ? 'විකුණුම් බිල්පත (INVOICE)' : 'මිල ගණන් (QUOTATION)'}
             </span>
-            <p className="font-bold text-base mt-2">No: {printInv.invoiceNo}</p>
+            <p className="font-bold text-base mt-2">අංකය (No): {printInv.invoiceNo}</p>
             {printInv.dNo && <p className="text-xs font-semibold">D. No: {printInv.dNo}</p>}
-            <p className="text-xs mt-1">Date: {printInv.date}</p>
+            <p className="text-xs mt-1">දිනය: {printInv.date}</p>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-4 my-4 text-sm border-b border-slate-300 pb-3">
           <div>
-            <p><strong>Name:</strong> {printInv.customerName}</p>
-            <p><strong>Address:</strong> {printInv.address || 'Matara'}</p>
+            <p><strong>පාරිභෝගිකයා:</strong> {printInv.customerName}</p>
+            <p><strong>ලිපිනය:</strong> {printInv.address || 'මාතර'}</p>
           </div>
           <div className="text-right">
-            <p><strong>Tel:</strong> {printInv.customerPhone || '-'}</p>
+            <p><strong>දුරකථන:</strong> {printInv.customerPhone || '-'}</p>
           </div>
         </div>
 
         <table className="w-full text-sm border-collapse border border-black my-4">
           <thead className="bg-slate-100">
             <tr>
-              <th className="border border-black p-2 text-left">Item & Specification</th>
-              <th className="border border-black p-2 text-center">Size x Qty</th>
-              <th className="border border-black p-2 text-center">Total Lft/Qty</th>
-              <th className="border border-black p-2 text-right">U/Price</th>
-              <th className="border border-black p-2 text-right">Amount (Rs.)</th>
+              <th className="border border-black p-2 text-left">භාණ්ඩය සහ විස්තරය</th>
+              <th className="border border-black p-2 text-center">දිග x ප්‍රමාණය</th>
+              <th className="border border-black p-2 text-center">මුළු අඩි/ගණන</th>
+              <th className="border border-black p-2 text-right">ඒකක මිල</th>
+              <th className="border border-black p-2 text-right">මුදල (රු.)</th>
             </tr>
           </thead>
           <tbody>
@@ -187,7 +186,7 @@ export default function BillingTab({ coils, setCoils, invoices, setInvoices }: P
               <tr key={i.id} className={i.subtotal < 0 ? 'text-red-700 font-medium' : ''}>
                 <td className="border border-black p-2">{i.description}</td>
                 <td className="border border-black p-2 text-center">
-                  {i.lengthPerSheetFt > 1 ? `${i.lengthPerSheetFt}ft x ${i.quantity}` : `${i.quantity} Nos`}
+                  {i.lengthPerSheetFt > 1 ? `අඩි ${i.lengthPerSheetFt} x ${i.quantity}` : `${i.quantity} ක්`}
                 </td>
                 <td className="border border-black p-2 text-center">{i.totalFeet}</td>
                 <td className="border border-black p-2 text-right">{i.unitPricePerFt.toFixed(2)}</td>
@@ -200,30 +199,30 @@ export default function BillingTab({ coils, setCoils, invoices, setInvoices }: P
         </table>
         <div className="flex justify-between items-start mt-4">
           <div className="text-xs text-slate-700 space-y-1 max-w-sm">
-            <p className="font-bold text-black">Cheques should be drawn in favour of M. A. Chaminda Thushara</p>
-            <p>• 10 Years Warranty & 6 Months Service Period (Tusker Roofing)</p>
-            <p>• Authorised Installer Customer Care: <strong>071-6805289</strong></p>
+            <p className="font-bold text-black">චෙක්පත් "M. A. Chaminda Thushara" නමට ලිවිය යුතුය.</p>
+            <p>• වසර 10ක වගකීම් සහතිකය හා මාස 6ක සේවා කාලය (Tusker Roofing)</p>
+            <p>• පාරිභෝගික සේවා (Customer Care): <strong>071-6805289</strong></p>
           </div>
           <div className="text-right text-sm space-y-1 min-w-[200px]">
-            <p>Total: <strong>Rs. {printInv.totalAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</strong></p>
-            <p className="text-green-700">Advance Paid: Rs. {printInv.advancePaid.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
+            <p>මුළු මුදල: <strong>රු. {printInv.totalAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</strong></p>
+            <p className="text-green-700">අත්තිකාරම් ගෙවූ මුදල: රු. {printInv.advancePaid.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
             <p className="text-red-600 font-bold text-base border-t border-black pt-1">
-              Balance Due: Rs. {printInv.balanceDue.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+              ගෙවීමට ඇති ශේෂය: රු. {printInv.balanceDue.toLocaleString(undefined, { minimumFractionDigits: 2 })}
             </p>
           </div>
         </div>
 
         <div className="mt-10 pt-4 flex justify-between text-xs text-slate-700">
-          <div>_________________________<br />Checked by</div>
-          <div className="text-right">_________________________<br />Authorised Signature</div>
+          <div>_________________________<br />පරීක්ෂා කළේ (Checked by)</div>
+          <div className="text-right">_________________________<br />බලයලත් අත්සන (Signature)</div>
         </div>
 
         <div className="mt-8 flex gap-3 print:hidden">
           <button onClick={() => window.print()} className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg flex items-center gap-2">
-            <Printer size={18} /> Print Invoice
+            <Printer size={18} /> බිල්පත මුද්‍රණය කරන්න (Print)
           </button>
           <button onClick={() => setPrintInv(null)} className="px-5 py-2.5 bg-slate-200 hover:bg-slate-300 font-semibold rounded-lg">
-            New Bill / Back
+            නව බිල්පතක් / ආපසු
           </button>
         </div>
       </div>
@@ -237,7 +236,7 @@ export default function BillingTab({ coils, setCoils, invoices, setInvoices }: P
       <div className="bg-white p-6 rounded-xl shadow-sm border lg:col-span-2 space-y-4">
         <div className="flex justify-between items-center border-b pb-3">
           <h2 className="font-bold text-lg flex items-center gap-2">
-            <Receipt className="text-blue-600" /> Billing POS
+            <Receipt className="text-blue-600" /> බිල්පත් සෑදීම (Billing POS)
           </h2>
           <div className="flex gap-2">
             <button
@@ -246,7 +245,7 @@ export default function BillingTab({ coils, setCoils, invoices, setInvoices }: P
                 docType === 'INVOICE' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'
               }`}
             >
-              INVOICE
+              විකුණුම් බිල්පත (INVOICE)
             </button>
             <button
               onClick={() => setDocType('QUOTATION')}
@@ -254,24 +253,24 @@ export default function BillingTab({ coils, setCoils, invoices, setInvoices }: P
                 docType === 'QUOTATION' ? 'bg-amber-600 text-white' : 'bg-slate-100 text-slate-600'
               }`}
             >
-              QUOTATION
+              මිල ගණන් (QUOTATION)
             </button>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
           <div>
-            <label className="block text-xs font-medium text-slate-500 mb-1">Customer Name *</label>
+            <label className="block text-xs font-medium text-slate-500 mb-1">පාරිභෝගිකයාගේ නම *</label>
             <input
               type="text"
-              placeholder="Customer Name"
+              placeholder="නම ඇතුළත් කරන්න"
               value={custName}
               onChange={(e) => setCustName(e.target.value)}
               className="w-full border rounded-lg p-2"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-500 mb-1">Phone Number</label>
+            <label className="block text-xs font-medium text-slate-500 mb-1">දුරකථන අංකය</label>
             <input
               type="text"
               placeholder="07X XXXXXXX"
@@ -281,20 +280,20 @@ export default function BillingTab({ coils, setCoils, invoices, setInvoices }: P
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-500 mb-1">D. No (Optional)</label>
+            <label className="block text-xs font-medium text-slate-500 mb-1">D. No (අත්‍යවශ්‍ය නොවේ)</label>
             <input
               type="text"
-              placeholder="Delivery Note No"
+              placeholder="Delivery Note අංකය"
               value={dNo}
               onChange={(e) => setDNo(e.target.value)}
               className="w-full border rounded-lg p-2"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-500 mb-1">Address</label>
+            <label className="block text-xs font-medium text-slate-500 mb-1">ලිපිනය</label>
             <input
               type="text"
-              placeholder="Customer Address"
+              placeholder="පාරිභෝගිකයාගේ ලිපිනය"
               value={custAddress}
               onChange={(e) => setCustAddress(e.target.value)}
               className="w-full border rounded-lg p-2"
@@ -309,7 +308,7 @@ export default function BillingTab({ coils, setCoils, invoices, setInvoices }: P
                 itemMode === 'SHEET' ? 'bg-slate-900 text-white' : 'bg-white border text-slate-700'
               }`}
             >
-              Gutters & Sheets (Price List)
+              වැහි පීලි සහ තහඩු (මිල ලැයිස්තුව)
             </button>
             <button
               onClick={() => { setItemMode('ACCESSORY'); setSheetLength(1); setSheetQty(1); }}
@@ -317,7 +316,7 @@ export default function BillingTab({ coils, setCoils, invoices, setInvoices }: P
                 itemMode === 'ACCESSORY' ? 'bg-slate-900 text-white' : 'bg-white border text-slate-700'
               }`}
             >
-              Accessories & Hardware
+              උපාංග සහ ඇණ වර්ග (Accessories)
             </button>
             <button
               onClick={() => { setItemMode('COIL'); setSheetLength(12); setSheetQty(10); }}
@@ -325,14 +324,14 @@ export default function BillingTab({ coils, setCoils, invoices, setInvoices }: P
                 itemMode === 'COIL' ? 'bg-slate-900 text-white' : 'bg-white border text-slate-700'
               }`}
             >
-              Factory Coil Stock
+              කර්මාන්තශාලා Coil තොගයෙන්
             </button>
           </div>
 
           {itemMode === 'SHEET' && (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">Item</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">භාණ්ඩය (Item)</label>
                 <select value={selectedSheet} onChange={(e) => setSelectedSheet(e.target.value)} className="w-full border rounded-lg p-2 bg-white">
                   {SHEET_ITEMS.map((item) => (
                     <option key={item} value={item}>{item}</option>
@@ -340,7 +339,7 @@ export default function BillingTab({ coils, setCoils, invoices, setInvoices }: P
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">Material</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">තහඩු වර්ගය (Material)</label>
                 <select value={selectedMaterial} onChange={(e) => setSelectedMaterial(e.target.value)} className="w-full border rounded-lg p-2 bg-white">
                   {MATERIAL_PRICES.map((mat) => (
                     <option key={mat.id} value={mat.id}>{mat.name}</option>
@@ -348,7 +347,7 @@ export default function BillingTab({ coils, setCoils, invoices, setInvoices }: P
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">Width</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">පළල (Width)</label>
                 <select value={selectedWidth} onChange={(e) => setSelectedWidth(e.target.value)} className="w-full border rounded-lg p-2 bg-white">
                   {WIDTH_OPTIONS.map((w) => (
                     <option key={w} value={w}>{w}</option>
@@ -360,11 +359,11 @@ export default function BillingTab({ coils, setCoils, invoices, setInvoices }: P
 
           {itemMode === 'ACCESSORY' && (
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">Select Hardware / Accessory</label>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">උපාංගය තෝරන්න (Select Accessory)</label>
               <select value={selectedAccessory} onChange={(e) => setSelectedAccessory(e.target.value)} className="w-full border rounded-lg p-2 bg-white">
                 {ACCESSORY_ITEMS.map((acc) => (
                   <option key={acc.id} value={acc.id}>
-                    {acc.name} — Rs. {acc.price} / {acc.unit}
+                    {acc.name} — රු. {acc.price} / {acc.unit}
                   </option>
                 ))}
               </select>
@@ -373,11 +372,11 @@ export default function BillingTab({ coils, setCoils, invoices, setInvoices }: P
 
           {itemMode === 'COIL' && (
             <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">Select Factory Coil</label>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Coil රෝලය තෝරන්න</label>
               <select value={selectedCoilId} onChange={(e) => setSelectedCoilId(e.target.value)} className="w-full border rounded-lg p-2 bg-white">
                 {coils.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.coilCode} | {c.originCountry} {c.azCoating} ({c.thicknessTCT}mm) - {c.color} [Avl: {c.remainingLengthFt}ft | Rs.{c.sellingPricePerFt}/ft]
+                    {c.coilCode} | {c.originCountry} {c.azCoating} ({c.thicknessTCT}mm) - {c.color} [ඉතිරි: අඩි {c.remainingLengthFt} | රු.{c.sellingPricePerFt}/ft]
                   </option>
                 ))}
               </select>
@@ -386,7 +385,7 @@ export default function BillingTab({ coils, setCoils, invoices, setInvoices }: P
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
             {itemMode !== 'ACCESSORY' && (
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">Length (Lft)</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">දිග - අඩි (Length Lft)</label>
                 <input
                   type="number"
                   min="1"
@@ -398,7 +397,7 @@ export default function BillingTab({ coils, setCoils, invoices, setInvoices }: P
             )}
             <div>
               <label className="block text-xs font-semibold text-slate-600 mb-1">
-                {itemMode === 'ACCESSORY' ? 'Quantity (Nos/Box)' : 'No. of Pieces (Qty)'}
+                {itemMode === 'ACCESSORY' ? 'ප්‍රමාණය (ගණන / පෙට්ටි)' : 'තහඩු/කැබලි ගණන (Qty)'}
               </label>
               <input
                 type="number"
@@ -412,7 +411,7 @@ export default function BillingTab({ coils, setCoils, invoices, setInvoices }: P
               onClick={addToCart}
               className="bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2 px-4 rounded-lg flex items-center justify-center gap-1 h-[38px]"
             >
-              <Plus size={16} /> Add (Rs. {getCurrentUnitPrice()}/unit)
+              <Plus size={16} /> එකතු කරන්න (රු. {getCurrentUnitPrice()}/ඒකකය)
             </button>
           </div>
 
@@ -425,7 +424,7 @@ export default function BillingTab({ coils, setCoils, invoices, setInvoices }: P
                   onChange={(e) => setHasCuttingCharge(e.target.checked)}
                   className="rounded text-blue-600"
                 />
-                <span>කැප්වම් නම් +Rs. 10 එකතු කරන්න</span>
+                <span>කැප්වම් නම් +රු. 10 එකතු කරන්න</span>
               </label>
             )}
             <label className="flex items-center gap-2 text-xs font-semibold text-red-600 cursor-pointer">
@@ -435,7 +434,7 @@ export default function BillingTab({ coils, setCoils, invoices, setInvoices }: P
                 onChange={(e) => setIsReturned(e.target.checked)}
                 className="rounded text-red-600"
               />
-              <span>Returned Item (ආපසු භාරදෙන භාණ්ඩයක් ලෙස අඩු කරන්න)</span>
+              <span>ආපසු භාරදීමක් (Returned Item - බිලෙන් අඩු කරන්න)</span>
             </label>
           </div>
         </div>
@@ -444,10 +443,10 @@ export default function BillingTab({ coils, setCoils, invoices, setInvoices }: P
           <table className="w-full text-sm border rounded-lg overflow-hidden">
             <thead className="bg-slate-100 text-slate-600 text-xs uppercase">
               <tr>
-                <th className="p-2.5 text-left">Item</th>
-                <th className="p-2.5 text-center">Total Lft/Qty</th>
-                <th className="p-2.5 text-right">U/Price</th>
-                <th className="p-2.5 text-right">Amount</th>
+                <th className="p-2.5 text-left">භාණ්ඩය</th>
+                <th className="p-2.5 text-center">මුළු අඩි/ගණන</th>
+                <th className="p-2.5 text-right">ඒකක මිල</th>
+                <th className="p-2.5 text-right">මුදල (රු.)</th>
                 <th className="p-2.5 text-center"></th>
               </tr>
             </thead>
@@ -455,7 +454,7 @@ export default function BillingTab({ coils, setCoils, invoices, setInvoices }: P
               {cart.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="p-6 text-center text-slate-400">
-                    තවම භාණ්ඩ ඇතුළත් කර නොමැත.
+                    තවම බිල්පතට භාණ්ඩ ඇතුළත් කර නොමැත.
                   </td>
                 </tr>
               ) : (
@@ -463,11 +462,11 @@ export default function BillingTab({ coils, setCoils, invoices, setInvoices }: P
                   <tr key={i.id} className={`border-t ${i.subtotal < 0 ? 'bg-red-50 text-red-700' : ''}`}>
                     <td className="p-2.5 font-medium">
                       {i.description}{' '}
-                      {i.lengthPerSheetFt > 1 && <span className="text-xs text-slate-500">({i.lengthPerSheetFt}ft x {i.quantity})</span>}
+                      {i.lengthPerSheetFt > 1 && <span className="text-xs text-slate-500">(අඩි {i.lengthPerSheetFt} x {i.quantity})</span>}
                     </td>
                     <td className="p-2.5 text-center font-bold">{i.totalFeet}</td>
-                    <td className="p-2.5 text-right">Rs. {i.unitPricePerFt}</td>
-                    <td className="p-2.5 text-right font-bold">Rs. {i.subtotal.toLocaleString()}</td>
+                    <td className="p-2.5 text-right">රු. {i.unitPricePerFt}</td>
+                    <td className="p-2.5 text-right font-bold">රු. {i.subtotal.toLocaleString()}</td>
                     <td className="p-2.5 text-center">
                       <button onClick={() => setCart(cart.filter((x) => x.id !== i.id))} className="text-red-500 hover:text-red-700">
                         <Trash2 size={16} />
@@ -482,13 +481,13 @@ export default function BillingTab({ coils, setCoils, invoices, setInvoices }: P
       </div>
 
       <div className="bg-white p-6 rounded-xl shadow-sm border h-fit space-y-5">
-        <h3 className="font-bold text-lg border-b pb-3">Summary</h3>
+        <h3 className="font-bold text-lg border-b pb-3">බිල්පත් සාරාංශය (Summary)</h3>
         <div className="flex justify-between items-center text-base">
-          <span className="text-slate-600 font-medium">Total:</span>
-          <span className="text-2xl font-extrabold text-slate-900">Rs. {totalAmount.toLocaleString()}</span>
+          <span className="text-slate-600 font-medium">මුළු මුදල:</span>
+          <span className="text-2xl font-extrabold text-slate-900">රු. {totalAmount.toLocaleString()}</span>
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-500 mb-1">Advance Paid (Rs.)</label>
+          <label className="block text-xs font-semibold text-slate-500 mb-1">අත්තිකාරම් ගෙවූ මුදල (Advance Paid - රු.)</label>
           <input
             type="number"
             min="0"
@@ -498,16 +497,16 @@ export default function BillingTab({ coils, setCoils, invoices, setInvoices }: P
           />
         </div>
         <div className="flex justify-between items-center pt-3 border-t text-base">
-          <span className="text-red-600 font-bold">Balance Due:</span>
+          <span className="text-red-600 font-bold">ගෙවීමට ඇති ශේෂය:</span>
           <span className="text-xl font-extrabold text-red-600">
-            Rs. {(totalAmount - advancePaid).toLocaleString()}
+            රු. {(totalAmount - advancePaid).toLocaleString()}
           </span>
         </div>
         <button
           onClick={finalizeBill}
           className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl flex items-center justify-center gap-2 shadow-sm transition"
         >
-          <CheckCircle size={20} /> Complete & Print
+          <CheckCircle size={20} /> බිල්පත අවසන් කර මුද්‍රණය කරන්න
         </button>
       </div>
     </div>
