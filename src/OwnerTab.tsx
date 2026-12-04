@@ -24,43 +24,43 @@ export default function OwnerTab({ coils, setCoils, invoices }: Props) {
 
   return (
     <div className="space-y-6">
-      {/* Top KPI Cards */}
+      {/* ප්‍රධාන සංඛ්‍යාලේඛන (KPI Cards) */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="bg-white p-5 rounded-xl shadow-sm border">
-          <p className="text-xs text-slate-500 uppercase font-semibold">Total Sales Revenue</p>
-          <p className="text-2xl font-bold text-slate-900 mt-1">Rs. {totalSales.toLocaleString()}</p>
+          <p className="text-xs text-slate-500 font-semibold">මුළු විකුණුම් ආදායම (Total Sales)</p>
+          <p className="text-2xl font-bold text-slate-900 mt-1">රු. {totalSales.toLocaleString()}</p>
         </div>
         <div className="bg-white p-5 rounded-xl shadow-sm border">
-          <p className="text-xs text-slate-500 uppercase font-semibold">Pending Balance Due</p>
-          <p className="text-2xl font-bold text-red-600 mt-1">Rs. {totalDue.toLocaleString()}</p>
+          <p className="text-xs text-slate-500 font-semibold">අයවිය යුතු හිඟ මුදල් (Balance Due)</p>
+          <p className="text-2xl font-bold text-red-600 mt-1">රු. {totalDue.toLocaleString()}</p>
         </div>
         <div className="bg-white p-5 rounded-xl shadow-sm border">
-          <p className="text-xs text-slate-500 uppercase font-semibold">Active Coils</p>
-          <p className="text-2xl font-bold text-blue-600 mt-1">{coils.length} Rolls</p>
+          <p className="text-xs text-slate-500 font-semibold">දැනට ඇති Coil රෝල් ගණන</p>
+          <p className="text-2xl font-bold text-blue-600 mt-1">රෝල් {coils.length}</p>
         </div>
         <div className="bg-white p-5 rounded-xl shadow-sm border">
-          <p className="text-xs text-slate-500 uppercase font-semibold">Total Remaining Feet</p>
-          <p className="text-2xl font-bold text-emerald-600 mt-1">{totalFeet.toLocaleString()} ft</p>
+          <p className="text-xs text-slate-500 font-semibold">ඉතිරිව ඇති මුළු අඩි ප්‍රමාණය</p>
+          <p className="text-2xl font-bold text-emerald-600 mt-1">අඩි {totalFeet.toLocaleString()}</p>
         </div>
       </div>
 
-      {/* Pending Customer Balances (ණය විස්තර) */}
+      {/* පාරිභෝගිකයන්ගෙන් අයවිය යුතු ණය විස්තර */}
       {pendingInvoices.length > 0 && (
         <div className="bg-white rounded-xl shadow-sm border border-red-200 p-5">
           <h2 className="font-bold text-lg mb-4 flex items-center gap-2 text-red-700">
-            <AlertCircle size={20} /> Pending Customer Balances (අයවිය යුතු හිඟ මුදල්)
+            <AlertCircle size={20} /> පාරිභෝගිකයන්ගෙන් අයවිය යුතු හිඟ මුදල් (Pending Balances)
           </h2>
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
               <thead className="bg-red-50 border-b text-red-900">
                 <tr>
-                  <th className="p-3">Invoice No</th>
-                  <th className="p-3">Date</th>
-                  <th className="p-3">Customer Name</th>
-                  <th className="p-3">Phone</th>
-                  <th className="p-3 text-right">Total</th>
-                  <th className="p-3 text-right">Advance</th>
-                  <th className="p-3 text-right">Balance Due</th>
+                  <th className="p-3">බිල්පත් අංකය</th>
+                  <th className="p-3">දිනය</th>
+                  <th className="p-3">පාරිභෝගිකයාගේ නම</th>
+                  <th className="p-3">දුරකථන අංකය</th>
+                  <th className="p-3 text-right">මුළු මුදල</th>
+                  <th className="p-3 text-right">අත්තිකාරම්</th>
+                  <th className="p-3 text-right">ගෙවීමට ඇති ශේෂය</th>
                 </tr>
               </thead>
               <tbody>
@@ -70,9 +70,9 @@ export default function OwnerTab({ coils, setCoils, invoices }: Props) {
                     <td className="p-3">{inv.date}</td>
                     <td className="p-3 font-semibold">{inv.customerName}</td>
                     <td className="p-3">{inv.customerPhone || '-'}</td>
-                    <td className="p-3 text-right">Rs. {inv.totalAmount.toLocaleString()}</td>
-                    <td className="p-3 text-right text-emerald-700">Rs. {inv.advancePaid.toLocaleString()}</td>
-                    <td className="p-3 text-right font-bold text-red-600">Rs. {inv.balanceDue.toLocaleString()}</td>
+                    <td className="p-3 text-right">රු. {inv.totalAmount.toLocaleString()}</td>
+                    <td className="p-3 text-right text-emerald-700">රු. {inv.advancePaid.toLocaleString()}</td>
+                    <td className="p-3 text-right font-bold text-red-600">රු. {inv.balanceDue.toLocaleString()}</td>
                   </tr>
                 ))}
               </tbody>
@@ -80,21 +80,21 @@ export default function OwnerTab({ coils, setCoils, invoices }: Props) {
           </div>
         </div>
       )}
-      {/* Master Coil Stock & Price Control */}
+      {/* ප්‍රධාන Coil තොග සහ මිල පාලනය */}
       <div className="bg-white rounded-xl shadow-sm border p-5">
         <h2 className="font-bold text-lg mb-4 flex items-center gap-2">
-          <TrendingUp size={20} className="text-blue-600"/> Master Coil Stock & Price Control
+          <TrendingUp size={20} className="text-blue-600"/> ප්‍රධාන Coil තොග සහ මිල පාලනය (Stock & Price Control)
         </h2>
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
             <thead className="bg-slate-50 border-b">
               <tr>
-                <th className="p-3">Coil Code</th>
-                <th className="p-3">Origin & Grade</th>
-                <th className="p-3">TCT / Color</th>
-                <th className="p-3">Initial Weight</th>
-                <th className="p-3">Remaining Ft</th>
-                <th className="p-3">Selling Price / Ft</th>
+                <th className="p-3">Coil කේතය</th>
+                <th className="p-3">රට සහ වර්ගය</th>
+                <th className="p-3">ඝනකම / වර්ණය</th>
+                <th className="p-3">ආරම්භක බර (බර/දිග)</th>
+                <th className="p-3">ඉතිරි අඩි ප්‍රමාණය</th>
+                <th className="p-3">අඩියක විකුණුම් මිල (රු.)</th>
               </tr>
             </thead>
             <tbody>
@@ -105,8 +105,8 @@ export default function OwnerTab({ coils, setCoils, invoices }: Props) {
                     {c.originCountry} - <span className="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs font-bold">{c.azCoating}</span>
                   </td>
                   <td className="p-3">{c.thicknessTCT}mm | {c.color}</td>
-                  <td className="p-3">{c.initialWeightKg} Kg ({c.initialLengthFt} ft)</td>
-                  <td className="p-3 font-bold text-emerald-700">{c.remainingLengthFt} ft</td>
+                  <td className="p-3">{c.initialWeightKg} Kg (අඩි {c.initialLengthFt})</td>
+                  <td className="p-3 font-bold text-emerald-700">අඩි {c.remainingLengthFt}</td>
                   <td className="p-3">
                     <input 
                       type="number" 
@@ -126,17 +126,17 @@ export default function OwnerTab({ coils, setCoils, invoices }: Props) {
         </div>
       </div>
 
-      {/* All Invoices & Quotations History */}
+      {/* සියලුම බිල්පත් සහ මිල ගණන් ඉතිහාසය */}
       <div className="bg-white rounded-xl shadow-sm border p-5">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
           <h2 className="font-bold text-lg flex items-center gap-2">
-            <FileText size={20} className="text-slate-700"/> Recent Invoices & Quotations
+            <FileText size={20} className="text-slate-700"/> මෑතකදී නිකුත් කළ බිල්පත් සහ මිල ගණන් (Invoices & Quotations)
           </h2>
           <div className="relative w-full md:w-64">
             <Search size={16} className="absolute left-3 top-2.5 text-slate-400" />
             <input
               type="text"
-              placeholder="Search Name or Inv No..."
+              placeholder="නම හෝ බිල් අංකය සොයන්න..."
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
               className="w-full border rounded-lg pl-9 pr-3 py-1.5 text-sm"
@@ -147,12 +147,12 @@ export default function OwnerTab({ coils, setCoils, invoices }: Props) {
           <table className="w-full text-sm text-left">
             <thead className="bg-slate-50 border-b">
               <tr>
-                <th className="p-3">No</th>
-                <th className="p-3">Type</th>
-                <th className="p-3">Date</th>
-                <th className="p-3">Customer</th>
-                <th className="p-3 text-right">Total (Rs.)</th>
-                <th className="p-3 text-right">Balance Due</th>
+                <th className="p-3">අංකය</th>
+                <th className="p-3">වර්ගය</th>
+                <th className="p-3">දිනය</th>
+                <th className="p-3">පාරිභෝගිකයා</th>
+                <th className="p-3 text-right">මුළු මුදල (රු.)</th>
+                <th className="p-3 text-right">හිඟ ශේෂය (රු.)</th>
               </tr>
             </thead>
             <tbody>
@@ -170,7 +170,7 @@ export default function OwnerTab({ coils, setCoils, invoices }: Props) {
                       <span className={`px-2 py-0.5 rounded text-xs font-bold ${
                         inv.docType === 'INVOICE' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800'
                       }`}>
-                        {inv.docType}
+                        {inv.docType === 'INVOICE' ? 'බිල්පතක් (INVOICE)' : 'මිල ගණන් (QUOTATION)'}
                       </span>
                     </td>
                     <td className="p-3">{inv.date}</td>
