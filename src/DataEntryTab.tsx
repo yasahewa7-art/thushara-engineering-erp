@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { PackagePlus } from 'lucide-react';
+import { PackagePlus, Trash2, AlertTriangle } from 'lucide-react';
 import { Coil, calculateCoilSpecs } from './types';
 
 interface Props {
@@ -32,13 +32,18 @@ export default function DataEntryTab({ coils, setCoils }: Props) {
       initialWeightKg: newCoil.weightKg,
       initialLengthFt: calc.lengthInFeet,
       remainingLengthFt: calc.lengthInFeet,
-      warrantyYears: calc.warrantyYears
+      warrantyYears: 10
     };
     setCoils([created, ...coils]);
-    alert(`Coil Added! Total Length: ${calc.lengthInFeet} Feet (${calc.warrantyYears} Yrs Warranty)`);
+    alert(`Coil Added! Total Length: ${calc.lengthInFeet} Feet (10 Years Warranty)`);
     setNewCoil({ ...newCoil, coilCode: `COIL-${Math.floor(1000 + Math.random() * 9000)}` });
   };
 
+  const handleDelete = (id: string, code: string) => {
+    if (window.confirm(`ඔබට ${code} තොගයෙන් ඉවත් කිරීමට (Delete) අවශ්‍ය බව විශ්වාසද?`)) {
+      setCoils(coils.filter(c => c.id !== id));
+    }
+  };
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div className="bg-white p-6 rounded-xl shadow-sm border">
@@ -89,29 +94,54 @@ export default function DataEntryTab({ coils, setCoils }: Props) {
           <div className="bg-blue-50 p-3 rounded-lg border border-blue-200">
             <p className="text-xs text-blue-800 font-semibold">Auto-Calculated Output:</p>
             <p className="text-lg font-bold text-blue-900">{calc.lengthInFeet} Total Feet</p>
-            <p className="text-xs text-blue-700">Warranty: {calc.warrantyYears} Years</p>
+            <p className="text-xs text-blue-700">Warranty: 10 Years & 6 Months Service</p>
           </div>
-          <button type="submit" className="w-full bg-blue-600 text-white font-semibold py-2.5 rounded-lg">Add Coil to Stock</button>
+          <button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg">Add Coil to Stock</button>
         </form>
       </div>
 
       <div className="bg-white p-6 rounded-xl shadow-sm border lg:col-span-2">
         <h2 className="font-bold text-lg mb-4">Current Factory Coil Stock</h2>
-        <table className="w-full text-sm text-left">
-          <thead className="bg-slate-50 border-b">
-            <tr><th className="p-2">Code</th><th className="p-2">Spec</th><th className="p-2">Weight</th><th className="p-2">Available Ft</th></tr>
-          </thead>
-          <tbody>
-            {coils.map(c => (
-              <tr key={c.id} className="border-b">
-                <td className="p-2 font-semibold">{c.coilCode}</td>
-                <td className="p-2">{c.originCountry} {c.azCoating} ({c.thicknessTCT}mm) - {c.color}</td>
-                <td className="p-2">{c.initialWeightKg} Kg</td>
-                <td className="p-2 font-bold text-emerald-600">{c.remainingLengthFt} ft</td>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm text-left">
+            <thead className="bg-slate-50 border-b">
+              <tr>
+                <th className="p-2.5">Code</th>
+                <th className="p-2.5">Spec</th>
+                <th className="p-2.5">Weight</th>
+                <th className="p-2.5">Available Ft</th>
+                <th className="p-2.5 text-center">Action</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {coils.map(c => {
+                const isLowStock = c.remainingLengthFt < 100;
+                return (
+                  <tr key={c.id} className={`border-b ${isLowStock ? 'bg-red-50' : ''}`}>
+                    <td className="p-2.5 font-semibold">{c.coilCode}</td>
+                    <td className="p-2.5">{c.originCountry} {c.azCoating} ({c.thicknessTCT}mm) - {c.color}</td>
+                    <td className="p-2.5">{c.initialWeightKg} Kg</td>
+                    <td className={`p-2.5 font-bold ${isLowStock ? 'text-red-600' : 'text-emerald-600'}`}>
+                      <div className="flex items-center gap-1">
+                        {isLowStock && <AlertTriangle size={15} className="text-red-600" />}
+                        {c.remainingLengthFt} ft
+                      </div>
+                    </td>
+                    <td className="p-2.5 text-center">
+                      <button
+                        onClick={() => handleDelete(c.id, c.coilCode)}
+                        className="text-red-500 hover:text-red-700 p-1 rounded"
+                        title="Delete Coil"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );
